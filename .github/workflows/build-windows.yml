@@ -1,0 +1,28 @@
+name: Gerar instalador Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-sistema-loja
+          path: dist/*.exe
+      - name: Publicar versão (link fixo de download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Sistema da Loja 1.0.${{ github.run_number }}
+          files: dist/Sistema-da-Loja-Setup.exe
+          make_latest: true
